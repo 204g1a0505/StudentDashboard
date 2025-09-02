@@ -1,0 +1,538 @@
+Login.js file code 
+
+
+import React, { useState } from "react";
+import { Button, Card, TextField, Tabs, Tab, Grid, Box } from "@mui/material";
+
+const defaultUsername = "admin";
+const defaultPassword = "password";
+
+const StudentApp = () => {
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [students, setStudents] = useState([
+    { id: 1, firstName: "John", lastName: "Doe", marks: 85 },
+    { id: 2, firstName: "Jane", lastName: "Smith", marks: 90 },
+    { id: 3, firstName: "Alice", lastName: "Brown", marks: 78 },
+    { id: 4, firstName: "Bob", lastName: "Johnson", marks: 92 },
+    { id: 5, firstName: "Charlie", lastName: "White", marks: 88 },
+    { id: 6, firstName: "David", lastName: "Black", marks: 76 },
+    { id: 7, firstName: "Ella", lastName: "Green", marks: 81 },
+    { id: 8, firstName: "Frank", lastName: "Adams", marks: 95 },
+    { id: 9, firstName: "Grace", lastName: "Wilson", marks: 89 },
+  ]);
+  const [teacher, setTeacher] = useState({ username: "Teacher123" });
+  const [newStudent, setNewStudent] = useState({ firstName: "", lastName: "", marks: "" });
+  const [editingStudent, setEditingStudent] = useState(null);
+  const [tabValue, setTabValue] = useState(0);
+
+  const handleLogin = () => {
+    if (username === defaultUsername && password === defaultPassword) {
+      setLoggedIn(true);
+    } else {
+      alert("Invalid Credentials");
+    }
+  };
+
+  const handleAddStudent = () => {
+    if (!newStudent.firstName || !newStudent.lastName || !newStudent.marks) {
+      alert("All fields are required");
+      return;
+    }
+    if (students.some(student => student.firstName === newStudent.firstName && student.lastName === newStudent.lastName)) {
+      alert("Student already exists");
+      return;
+    }
+    setStudents([...students, { ...newStudent, id: students.length + 1 }]);
+    setNewStudent({ firstName: "", lastName: "", marks: "" });
+  };
+
+  const handleDeleteStudent = (id) => {
+    setStudents(students.filter(student => student.id !== id));
+  };
+
+  const handleEditStudent = (student) => {
+    setEditingStudent(student);
+    setNewStudent(student);
+  };
+
+  const handleUpdateStudent = () => {
+    setStudents(students.map(student => student.id === editingStudent.id ? newStudent : student));
+    setEditingStudent(null);
+    setNewStudent({ firstName: "", lastName: "", marks: "" });
+  };
+
+  if (!loggedIn) {
+    return (
+     
+      <Card style={{ width: 300, margin: "100px auto", padding: 20 }}>
+         <h4 style={{textAlign:'center'}}>LOGIN DETAILS</h4>
+        <TextField fullWidth label="Username" onChange={(e) => setUsername(e.target.value)} margin="normal" />
+        <TextField fullWidth label="Password" type="password" onChange={(e) => setPassword(e.target.value)} margin="normal" />
+        <Button variant="contained" color="primary" fullWidth onClick={handleLogin}>Login</Button>
+      </Card>
+    );
+  }
+
+  return (
+    <Box>
+      <Tabs value={tabValue} onChange={(e, newValue) => setTabValue(newValue)}>
+        <Tab label="Student List" />
+        <Tab label="Manage Students" />
+        <Tab label="Teacher Profile" />
+      </Tabs>
+      {tabValue === 0 && (
+        <Grid container spacing={2} padding={2}>
+          {students.map((student) => (
+            <Grid item xs={4} key={student.id}>
+              <Card style={{ padding: 16 }}>
+                <h3>{student.firstName} {student.lastName}</h3>
+                <p>Marks: {student.marks}</p>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+      )}
+      {tabValue === 1 && (
+        <Box padding={2}>
+          <TextField label="First Name" fullWidth value={newStudent.firstName} onChange={(e) => setNewStudent({ ...newStudent, firstName: e.target.value })} margin="normal" />
+          <TextField label="Last Name" fullWidth value={newStudent.lastName} onChange={(e) => setNewStudent({ ...newStudent, lastName: e.target.value })} margin="normal" />
+          <TextField label="Marks" type="number" fullWidth value={newStudent.marks} onChange={(e) => setNewStudent({ ...newStudent, marks: e.target.value })} margin="normal" />
+          {editingStudent ? (
+            <Button variant="contained" color="primary" onClick={handleUpdateStudent} style={{ marginTop: 10 }}>Update Student</Button>
+          ) : (
+            <Button variant="contained" color="primary" onClick={handleAddStudent} style={{ marginTop: 10 }}>Add Student</Button>
+          )}
+          <Grid container spacing={2} padding={2} marginTop={2}>
+            {students.map((student) => (
+              <Grid item xs={4} key={student.id}>
+                <Card style={{ padding: 16 }}>
+                  <h3>{student.firstName} {student.lastName}</h3>
+                  <p>Marks: {student.marks}</p>
+                  <Box display="flex" justifyContent="space-between" marginTop={2}>
+                    <Button variant="contained" color="secondary" onClick={() => handleDeleteStudent(student.id)}>Delete</Button>
+                    <Button variant="contained" color="primary" onClick={() => handleEditStudent(student)}>Edit</Button>
+                  </Box>
+                </Card>
+              </Grid>
+            ))}
+          </Grid>
+        </Box>
+      )}
+      {tabValue === 2 && (
+        <Box padding={2}>
+          <TextField label="Username" fullWidth value={teacher.username} onChange={(e) => setTeacher({ username: e.target.value })} margin="normal" />
+          <Button variant="contained" color="primary" style={{ marginTop: 10 }}>Update</Button>
+        </Box>
+      )}
+    </Box>
+  );
+};
+export default StudentApp;
+
+
+
+
+Sure! Let's break down your **React application** line by line.
+
+---
+
+## **1. Importing Required Modules**
+```jsx
+import React, { useState } from "react";
+import { Button, Card, TextField, Tabs, Tab, Grid, Box } from "@mui/material";
+```
+- `React`: This is needed to use React components.
+- `useState`: A React Hook that allows us to manage component state.
+- `@mui/material`: Imports UI components from Material-UI, including:
+  - `Button`: A Material-UI styled button.
+  - `Card`: A container used to group UI elements.
+  - `TextField`: An input field for user input.
+  - `Tabs` & `Tab`: Navigation tabs for switching between views.
+  - `Grid`: A layout component for creating a responsive UI.
+  - `Box`: A flexible container for layout styling.
+
+---
+
+## **2. Defining Default Credentials**
+```jsx
+const defaultUsername = "admin";
+const defaultPassword = "password";
+```
+- These variables store the default **username** and **password** for authentication.
+
+---
+
+## **3. Defining the Main Component (`StudentApp`)**
+```jsx
+const StudentApp = () => {
+```
+- This defines a **functional component** called `StudentApp`.
+
+---
+
+## **4. Defining Component State**
+```jsx
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+```
+- `loggedIn`: **Boolean** state to track if the user is logged in.
+- `username`: Stores the entered username.
+- `password`: Stores the entered password.
+
+---
+
+## **5. Defining Student List (State)**
+```jsx
+  const [students, setStudents] = useState([
+    { id: 1, firstName: "John", lastName: "Doe", marks: 85 },
+    { id: 2, firstName: "Jane", lastName: "Smith", marks: 90 },
+    { id: 3, firstName: "Alice", lastName: "Brown", marks: 78 },
+    { id: 4, firstName: "Bob", lastName: "Johnson", marks: 92 },
+    { id: 5, firstName: "Charlie", lastName: "White", marks: 88 },
+    { id: 6, firstName: "David", lastName: "Black", marks: 76 },
+    { id: 7, firstName: "Ella", lastName: "Green", marks: 81 },
+    { id: 8, firstName: "Frank", lastName: "Adams", marks: 95 },
+    { id: 9, firstName: "Grace", lastName: "Wilson", marks: 89 },
+  ]);
+```
+- `students`: Stores an **array** of student objects, each containing:
+  - `id`: A unique identifier.
+  - `firstName`: The student's first name.
+  - `lastName`: The student's last name.
+  - `marks`: The student's marks.
+
+---
+
+## **6. Defining Teacher Profile and New Student Form**
+```jsx
+  const [teacher, setTeacher] = useState({ username: "Teacher123" });
+  const [newStudent, setNewStudent] = useState({ firstName: "", lastName: "", marks: "" });
+  const [editingStudent, setEditingStudent] = useState(null);
+  const [tabValue, setTabValue] = useState(0);
+```
+- `teacher`: Stores the teacher's username.
+- `newStudent`: Stores the input values for adding a new student.
+- `editingStudent`: Keeps track of the student being edited.
+- `tabValue`: Tracks the **active tab** (0 = Student List, 1 = Manage Students, 2 = Teacher Profile).
+
+---
+
+## **7. Handling User Login**
+```jsx
+  const handleLogin = () => {
+    if (username === defaultUsername && password === defaultPassword) {
+      setLoggedIn(true);
+    } else {
+      alert("Invalid Credentials");
+    }
+  };
+```
+- Checks if the entered credentials match `defaultUsername` and `defaultPassword`.
+- If valid, it updates `loggedIn` to `true`, allowing access.
+- Otherwise, an **alert** message is displayed.
+
+---
+
+## **8. Adding a New Student**
+```jsx
+  const handleAddStudent = () => {
+    if (!newStudent.firstName || !newStudent.lastName || !newStudent.marks) {
+      alert("All fields are required");
+      return;
+    }
+    if (students.some(student => student.firstName === newStudent.firstName && student.lastName === newStudent.lastName)) {
+      alert("Student already exists");
+      return;
+    }
+    setStudents([...students, { ...newStudent, id: students.length + 1 }]);
+    setNewStudent({ firstName: "", lastName: "", marks: "" });
+  };
+```
+- **Validates input** (ensures all fields are filled).
+- **Checks for duplicate students** (same first & last name).
+- **Adds the new student** to the state and resets the form.
+
+---
+
+## **9. Deleting a Student**
+```jsx
+  const handleDeleteStudent = (id) => {
+    setStudents(students.filter(student => student.id !== id));
+  };
+```
+- **Filters out** the student with the given `id`, effectively deleting them.
+
+---
+
+## **10. Editing a Student**
+```jsx
+  const handleEditStudent = (student) => {
+    setEditingStudent(student);
+    setNewStudent(student);
+  };
+```
+- Sets the selected student for editing.
+- Fills the form with the existing student details.
+
+---
+
+## **11. Updating a Student**
+```jsx
+  const handleUpdateStudent = () => {
+    setStudents(students.map(student => student.id === editingStudent.id ? newStudent : student));
+    setEditingStudent(null);
+    setNewStudent({ firstName: "", lastName: "", marks: "" });
+  };
+```
+- Updates the selected student's data.
+- Clears the form and exits editing mode.
+
+---
+
+## **12. Rendering the Login Form**
+```jsx
+  if (!loggedIn) {
+    return (
+      <Card style={{ width: 300, margin: "100px auto", padding: 20 }}>
+        <TextField fullWidth label="Username" onChange={(e) => setUsername(e.target.value)} margin="normal" />
+        <TextField fullWidth label="Password" type="password" onChange={(e) => setPassword(e.target.value)} margin="normal" />
+        <Button variant="contained" color="primary" fullWidth onClick={handleLogin}>Login</Button>
+      </Card>
+    );
+  }
+```
+- If the user **is not logged in**, this renders a **login form** inside a `Card`.
+
+---
+
+## **13. Rendering the Main UI (Tabs)**
+```jsx
+  return (
+    <Box>
+      <Tabs value={tabValue} onChange={(e, newValue) => setTabValue(newValue)}>
+        <Tab label="Student List" />
+        <Tab label="Manage Students" />
+        <Tab label="Teacher Profile" />
+      </Tabs>
+```
+- Displays **3 tabs**: 
+  1. **Student List**
+  2. **Manage Students**
+  3. **Teacher Profile**
+- `setTabValue(newValue)`: Updates the active tab.
+
+---
+
+## **14. Student List View (Tab 0)**
+```jsx
+      {tabValue === 0 && (
+        <Grid container spacing={2} padding={2}>
+          {students.map((student) => (
+            <Grid item xs={4} key={student.id}>
+              <Card style={{ padding: 16 }}>
+                <h3>{student.firstName} {student.lastName}</h3>
+                <p>Marks: {student.marks}</p>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+      )}
+```
+- Displays the list of students inside a **grid layout**.
+
+---
+
+## **15. Manage Students View (Tab 1)**
+- **Inputs for adding/updating students**
+- **Buttons to delete or edit students**
+```jsx
+      {tabValue === 1 && (
+        <Box padding={2}>
+          <TextField label="First Name" fullWidth value={newStudent.firstName} onChange={(e) => setNewStudent({ ...newStudent, firstName: e.target.value })} margin="normal" />
+          <TextField label="Last Name" fullWidth value={newStudent.lastName} onChange={(e) => setNewStudent({ ...newStudent, lastName: e.target.value })} margin="normal" />
+          <TextField label="Marks" type="number" fullWidth value={newStudent.marks} onChange={(e) => setNewStudent({ ...newStudent, marks: e.target.value })} margin="normal" />
+```
+- Allows **adding, editing, and deleting students**.
+
+---
+
+## **16. Teacher Profile View (Tab 2)**
+```jsx
+      {tabValue === 2 && (
+        <Box padding={2}>
+          <TextField label="Username" fullWidth value={teacher.username} onChange={(e) => setTeacher({ username: e.target.value })} margin="normal" />
+        </Box>
+      )}
+```
+- Displays teacher's profile and allows updating the username.
+
+---
+
+This app is a **basic student management system** with authentication and CRUD operations. 🚀
+
+
+
+
+
+// Login.js
+import React, { useState } from "react";
+import { Card, TextField, Button } from "@mui/material";
+
+const Login = ({ onLogin }) => {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+
+  const handleLogin = () => {
+    if (username === "admin" && password === "password") {
+      onLogin();
+    } else {
+      alert("Invalid Credentials");
+    }
+  };
+
+  return (
+    <Card style={{ width: 300, margin: "100px auto", padding: 20 }}>
+      <h4 style={{ textAlign: "center" }}>LOGIN DETAILS</h4>
+      <TextField fullWidth label="Username" onChange={(e) => setUsername(e.target.value)} margin="normal" />
+      <TextField fullWidth label="Password" type="password" onChange={(e) => setPassword(e.target.value)} margin="normal" />
+      <Button variant="contained" color="primary" fullWidth onClick={handleLogin}>Login</Button>
+    </Card>
+  );
+};
+
+export default Login;
+
+// StudentCard.js
+import React from "react";
+import { Card, Button, Box } from "@mui/material";
+
+const StudentCard = ({ student, onDelete, onEdit }) => {
+  return (
+    <Card style={{ padding: 16, marginBottom: 10 }}>
+      <h3>{student.firstName} {student.lastName}</h3>
+      <p>Marks: {student.marks}</p>
+      <Box display="flex" justifyContent="space-between" marginTop={2}>
+        <Button variant="contained" color="secondary" onClick={() => onDelete(student.id)}>Delete</Button>
+        <Button variant="contained" color="primary" onClick={() => onEdit(student)}>Edit</Button>
+      </Box>
+    </Card>
+  );
+};
+
+export default StudentCard;
+
+// InputField.js
+import React from "react";
+import { TextField, Select, MenuItem, FormControl, FormControlLabel, Checkbox, Radio, RadioGroup } from "@mui/material";
+
+const InputField = ({ type, value, onChange }) => {
+  switch (type) {
+    case "text":
+      return <TextField fullWidth value={value} onChange={onChange} label="Enter text" />;
+    case "number":
+      return <TextField fullWidth type="number" value={value} onChange={onChange} label="Enter number" />;
+    case "checkbox":
+      return <FormControlLabel control={<Checkbox checked={value} onChange={onChange} />} label="Check me" />;
+    case "radio":
+      return (
+        <FormControl>
+          <RadioGroup value={value} onChange={onChange}>
+            <FormControlLabel value="option1" control={<Radio />} label="Option 1" />
+            <FormControlLabel value="option2" control={<Radio />} label="Option 2" />
+          </RadioGroup>
+        </FormControl>
+      );
+    case "dropdown":
+      return (
+        <FormControl fullWidth>
+          <Select value={value} onChange={onChange}>
+            <MenuItem value="option1">Option 1</MenuItem>
+            <MenuItem value="option2">Option 2</MenuItem>
+          </Select>
+        </FormControl>
+      );
+    default:
+      return null;
+  }
+};
+
+export default InputField;
+
+// StudentApp.js (Main Component)
+import React, { useState } from "react";
+import { Tabs, Tab, Grid, Box, Button } from "@mui/material";
+import Login from "./Login";
+import StudentCard from "./StudentCard";
+import InputField from "./InputField";
+
+const StudentApp = () => {
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [students, setStudents] = useState([
+    { id: 1, firstName: "John", lastName: "Doe", marks: 85 },
+    { id: 2, firstName: "Jane", lastName: "Smith", marks: 90 }
+  ]);
+  const [newStudent, setNewStudent] = useState({ firstName: "", lastName: "", marks: "" });
+  const [editingStudent, setEditingStudent] = useState(null);
+  const [tabValue, setTabValue] = useState(0);
+
+  const handleAddStudent = () => {
+    if (!newStudent.firstName || !newStudent.lastName || !newStudent.marks) {
+      alert("All fields are required");
+      return;
+    }
+    setStudents([...students, { ...newStudent, id: students.length + 1 }]);
+    setNewStudent({ firstName: "", lastName: "", marks: "" });
+  };
+
+  const handleDeleteStudent = (id) => {
+    setStudents(students.filter(student => student.id !== id));
+  };
+
+  const handleEditStudent = (student) => {
+    setEditingStudent(student);
+    setNewStudent(student);
+  };
+
+  const handleUpdateStudent = () => {
+    setStudents(students.map(student => student.id === editingStudent.id ? newStudent : student));
+    setEditingStudent(null);
+    setNewStudent({ firstName: "", lastName: "", marks: "" });
+  };
+
+  if (!loggedIn) return <Login onLogin={() => setLoggedIn(true)} />;
+
+  return (
+    <Box>
+      <Tabs value={tabValue} onChange={(e, newValue) => setTabValue(newValue)}>
+        <Tab label="Student List" />
+        <Tab label="Manage Students" />
+      </Tabs>
+      {tabValue === 0 && (
+        <Grid container spacing={2} padding={2}>
+          {students.map((student) => (
+            <Grid item xs={4} key={student.id}>
+              <StudentCard student={student} onDelete={handleDeleteStudent} onEdit={handleEditStudent} />
+            </Grid>
+          ))}
+        </Grid>
+      )}
+      {tabValue === 1 && (
+        <Box padding={2}>
+          <InputField type="text" value={newStudent.firstName} onChange={(e) => setNewStudent({ ...newStudent, firstName: e.target.value })} />
+          <InputField type="text" value={newStudent.lastName} onChange={(e) => setNewStudent({ ...newStudent, lastName: e.target.value })} />
+          <InputField type="number" value={newStudent.marks} onChange={(e) => setNewStudent({ ...newStudent, marks: e.target.value })} />
+          {editingStudent ? (
+            <Button variant="contained" color="primary" onClick={handleUpdateStudent} style={{ marginTop: 10 }}>Update Student</Button>
+          ) : (
+            <Button variant="contained" color="primary" onClick={handleAddStudent} style={{ marginTop: 10 }}>Add Student</Button>
+          )}
+        </Box>
+      )}
+    </Box>
+  );
+};
+
+export default StudentApp;
