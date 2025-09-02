@@ -1,0 +1,15 @@
+{
+  "files": {
+    "main.css": "/StudentDashboard/static/css/main.64f8e45f.css",
+    "main.js": "/StudentDashboard/static/js/main.f39dab16.js",
+    "static/js/453.1ba0f5ed.chunk.js": "/StudentDashboard/static/js/453.1ba0f5ed.chunk.js",
+    "index.html": "/StudentDashboard/index.html",
+    "main.64f8e45f.css.map": "/StudentDashboard/static/css/main.64f8e45f.css.map",
+    "main.f39dab16.js.map": "/StudentDashboard/static/js/main.f39dab16.js.map",
+    "453.1ba0f5ed.chunk.js.map": "/StudentDashboard/static/js/453.1ba0f5ed.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.64f8e45f.css",
+    "static/js/main.f39dab16.js"
+  ]
+}
